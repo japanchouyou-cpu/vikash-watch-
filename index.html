@@ -1,0 +1,403 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vikash Watch — Private Catalog | Surat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Luxury Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0a0a0a',
+            charcoal: '#141414',
+            gold: {
+              DEFAULT: '#d4af37',
+              light: '#f3d97c',
+              dark: '#9e7f1b'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Matte black & gold scrollbar and layout polish */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #2b2b2b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(24, 24, 24, 0.92), rgba(13, 13, 13, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(212, 175, 55, 0.52);
+      box-shadow: 0 12px 30px -12px rgba(212, 175, 55, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f3d97c 0%, #d4af37 52%, #a88620 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #e5c358 0%, #c8a027 100%);
+      color: #0a0a0a;
+    }
+    .gold-btn:hover {
+      background: linear-gradient(135deg, #f3d97c 0%, #d4af37 100%);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate { animation: fadeSlideUp 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 min-h-screen flex flex-col antialiased selection:bg-gold/30 selection:text-gold-light">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 w-[92vw] max-w-sm pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full border border-gold/50 bg-charcoal flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="8"></circle>
+            <polyline points="12 8 12 12 14.5 14"></polyline>
+            <path d="M9 2h6"></path>
+            <path d="M9 22h6"></path>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wider gold-gradient-text leading-tight">
+            VIKASH WATCH
+          </h1>
+          <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-400">
+            <svg class="w-3 h-3 text-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="truncate">Dabholi Char Rasta, Surat</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="open-admin-btn"
+        type="button"
+        class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gold/50 bg-charcoal hover:bg-gold/15 text-gold text-xs sm:text-sm font-medium transition active:scale-95 cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="hidden sm:inline">Admin / Update Stock</span>
+        <span class="sm:hidden">Admin</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Hero & Stats -->
+    <section class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-zinc-800/70">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold-light text-[11px] font-medium mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+          Private Local Catalog (Device Only)
+        </div>
+        <h2 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">
+          Curated Timepieces
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
+          48+ brands • Private browser storage • Tap any watch card to inspect photos &amp; details.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs">
+        <div class="px-3.5 py-2 rounded-xl bg-charcoal border border-zinc-800">
+          <span class="text-zinc-400 block text-[10px] uppercase tracking-wider">Total Models</span>
+          <span id="stat-total" class="text-base font-bold text-white">0</span>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-charcoal border border-emerald-500/25">
+          <span class="text-emerald-400/80 block text-[10px] uppercase tracking-wider">In Stock</span>
+          <span id="stat-instock" class="text-base font-bold text-emerald-400">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prominent Search & Filtering -->
+    <section class="mb-6 space-y-4">
+      <div class="flex flex-col lg:flex-row gap-3">
+        <!-- Prominent Live Search Bar -->
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-gold/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search brand, model, SKU, notes, guarantee/warranty, or price..."
+            class="w-full pl-11 pr-10 py-3.5 rounded-xl bg-charcoal border border-gold/35 focus:border-gold focus:ring-2 focus:ring-gold/25 text-sm text-white placeholder-zinc-500 outline-none transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1 cursor-pointer"
+            aria-label="Clear search"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Brand Filter Dropdown -->
+        <div class="relative sm:w-64 shrink-0">
+          <select
+            id="brand-filter-select"
+            aria-label="Filter by watch brand"
+            class="w-full px-3.5 py-3.5 rounded-xl bg-charcoal border border-zinc-800 focus:border-gold text-sm text-white outline-none transition cursor-pointer"
+          ></select>
+        </div>
+
+        <!-- Stock Filter Toggle -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-charcoal border border-zinc-800 self-start lg:self-auto shrink-0">
+          <button
+            type="button"
+            data-stock-filter="all"
+            class="stock-filter-btn px-3.5 py-2.5 rounded-lg text-xs font-medium transition bg-gold text-obsidian cursor-pointer"
+          >
+            All Stock
+          </button>
+          <button
+            type="button"
+            data-stock-filter="instock"
+            class="stock-filter-btn px-3.5 py-2.5 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white cursor-pointer"
+          >
+            In Stock Only
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Brand Chips -->
+      <div id="brand-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Catalog Grid -->
+    <section id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden py-16 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-charcoal border border-zinc-800 flex items-center justify-center">
+        <svg class="w-8 h-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="8"></circle>
+          <polyline points="12 8 12 12 14.5 14"></polyline>
+        </svg>
+      </div>
+      <h3 class="text-base font-medium text-white">No watches found</h3>
+      <p class="text-xs sm:text-sm text-zinc-400 mt-1 max-w-xs mx-auto">
+        Try changing your search keyword, brand filter, or stock status.
+      </p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 px-4 py-2 rounded-xl border border-gold/40 text-gold text-xs font-medium hover:bg-gold/10 transition cursor-pointer"
+      >
+        Reset All Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-zinc-800/80 bg-charcoal/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+      <p>© <span id="year"></span> <span class="text-gold/90 font-medium">Vikash Watch</span> — Dabholi Char Rasta, Surat, Gujarat.</p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" data-footer-wa="919019585817" class="footer-wa-btn px-3 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/35 text-emerald-300 font-medium transition cursor-pointer">
+          WA Line 1: +91 90195 85817
+        </button>
+        <button type="button" data-footer-wa="919274366375" class="footer-wa-btn px-3 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/35 text-emerald-300 font-medium transition cursor-pointer">
+          WA Line 2: +91 92743 66375
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= WHATSAPP CHOOSER & DRAFT MODAL ================= -->
+  <div id="wa-modal" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-animate w-full max-w-lg rounded-2xl bg-charcoal border border-gold/35 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-obsidian/70">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-emerald-400">WhatsApp Inquiry</span>
+          <h3 id="wa-modal-title" class="text-base font-semibold text-white">Choose Number &amp; Draft</h3>
+        </div>
+        <button id="close-wa-modal" type="button" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer" aria-label="Close WhatsApp modal">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="wa-draft-text" class="block text-xs font-medium text-zinc-300 mb-1.5">
+            Professional English Inquiry Draft <span class="text-zinc-500 font-normal">(Editable before sending)</span>
+          </label>
+          <textarea
+            id="wa-draft-text"
+            rows="8"
+            class="w-full p-3.5 rounded-xl bg-obsidian border border-zinc-700 focus:border-gold text-xs sm:text-sm text-zinc-100 leading-relaxed outline-none resize-y"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="copy-wa-draft-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gold/40 bg-gold/10 hover:bg-gold/20 text-gold-light text-xs font-medium transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy Draft
+          </button>
+          <span class="text-[11px] text-zinc-500">Opens WhatsApp with draft pre-filled</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <a
+            id="wa-send-1"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg transition active:scale-[0.99]"
+          >
+            <span>Send to 90195 85817</span>
+          </a>
+          <a
+            id="wa-send-2"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-200 text-sm font-semibold transition active:scale-[0.99]"
+          >
+            <span>Send to 92743 66375</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PHOTO GALLERY / DETAIL MODAL ================= -->
+  <div id="photo-modal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-animate w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-charcoal border border-gold/30 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between bg-obsidian/70">
+        <div class="min-w-0 pr-2">
+          <span id="pm-brand" class="text-[10px] font-semibold uppercase tracking-widest text-gold"></span>
+          <h3 id="pm-name" class="text-sm sm:text-base font-semibold text-white truncate"></h3>
+        </div>
+        <button id="close-photo-modal" type="button" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition shrink-0 cursor-pointer" aria-label="Close gallery">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto flex-1">
+        <div id="pm-image-wrap" class="relative w-full h-72 sm:h-96 bg-obsidian flex items-center justify-center overflow-hidden border-b border-zinc-800"></div>
+        <div id="pm-thumbs" class="hidden px-4 py-2.5 bg-obsidian/60 border-b border-zinc-800 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p id="pm-sku" class="text-xs font-mono text-zinc-400"></p>
+              <div id="pm-price-wrap" class="flex flex-wrap items-baseline gap-2.5 mt-1"></div>
+            </div>
+            <div id="pm-stock-badge"></div>
+          </div>
+
+          <div id="pm-assurance-badges" class="flex flex-wrap gap-2"></div>
+          <p id="pm-notes" class="hidden text-xs sm:text-sm text-zinc-300 bg-obsidian/70 border border-zinc-800 rounded-xl p-3"></p>
+
+          <button
+            id="pm-whatsapp-btn"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-sm font-semibold transition active:scale-[0.99] cursor-pointer"
+          >
+            Inquire on WhatsApp (2 Numbers + Draft)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PIN LOGIN MODAL (PIN: 9190) ================= -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-animate w-full max-w-sm rounded-2xl bg-charcoal border border-gold/30 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="font-semibold text-white text-base">Owner Access</h3>
+        </div>
+        <button type="button" class="close-pin-modal text-zinc-400 hover:text-white p-1 cursor-pointer" aria-label="Close PIN modal">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-zinc-400 mb-4">
+                      Enter showroom PIN 
+      </p>
+
+      <form id="pin-form" class="space-y-4">
+        <input
+          id="pin-input"
+          type="password"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="Enter PIN"
+          class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-700 focus:border-gold focus:ring-1 focus:ring-gold/50 text-center text-lg tracking-[0.4em] text-white outline-none"
+          autocomplete="off"
+          required
+        />
+        <p id="pin-error" class="hidden text-xs text-red-400 text-center">Incorrect PIN. Please try again.</p>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            class="close-pin-modal flex-1 py-2.5 rounded-xl border border-zinc-700 text-zinc-300 text-sm font-medium hover:bg-zinc-800 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+          
